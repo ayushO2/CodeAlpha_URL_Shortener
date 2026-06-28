@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple URL Shortener | CodeAlpha</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            padding: 32px;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            color: #2c3e50;
+        }
+
+        p.subtitle {
+            color: #666;
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input[type="url"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        input[type="url"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        button {
+            background-color: #3498db;
+            color: #fff;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .result {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .result.success {
+            background-color: #eafaf1;
+            border: 1px solid #2ecc71;
+            display: block;
+        }
+
+        .result.error {
+            background-color: #fdecea;
+            border: 1px solid #e74c3c;
+            display: block;
+        }
+
+        .result a {
+            color: #2980b9;
+            word-break: break-all;
+        }
+
+        .api-note {
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+            font-size: 0.9rem;
+            color: #777;
+        }
+
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Simple URL Shortener</h1>
+        <p class="subtitle">CodeAlpha Internship Project — Paste a long URL and get a short link.</p>
+
+        <form id="shortenForm">
+            <label for="longUrl">Enter Long URL</label>
+            <input
+                type="url"
+                id="longUrl"
+                name="url"
+                placeholder="https://www.example.com/very/long/url"
+                required
+            >
+            <button type="submit">Shorten URL</button>
+        </form>
+
+        <div id="resultBox" class="result"></div>
+
+        <div class="api-note">
+            <strong>API Endpoint:</strong> <code>POST /api/shorten</code><br>
+            Send JSON: <code>{ "url": "https://www.example.com" }</code>
+        </div>
+    </div>
+
+    <script>
+        // Handle form submission using the JSON API
+        document.getElementById("shortenForm").addEventListener("submit", async function (event) {
+            event.preventDefault();
+
+            const longUrl = document.getElementById("longUrl").value.trim();
+            const resultBox = document.getElementById("resultBox");
+
+            try {
+                const response = await fetch("/api/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ url: longUrl })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultBox.className = "result success";
+                    resultBox.innerHTML =
+                        "<strong>" + data.message + "</strong><br><br>" +
+                        "Short URL: <a href=\"" + data.data.short_url + "\" target=\"_blank\">" +
+                        data.data.short_url + "</a><br>" +
+                        "Original: " + data.data.original_url;
+                } else {
+                    resultBox.className = "result error";
+                    resultBox.innerHTML = "<strong>Error:</strong> " + data.message;
+                }
+            } catch (error) {
+                resultBox.className = "result error";
+                resultBox.innerHTML = "<strong>Error:</strong> Could not connect to the server.";
+            }
+        });
+    </script>
+</body>
+</html>
